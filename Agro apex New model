@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroApex OS - Omnichannel AgTech Core</title>
+    <style>
+        /* --- SYSTEM DESIGN SYSTEM (DARK EMERALD MATRIX) --- */
+        :root {
+            --bg-primary: #050805;
+            --bg-card: #111A11;
+            --border-glow: #1a2e1a;
+            --accent-green: #00E676;
+            --accent-red: #FF1744;
+            --text-main: #90A4AE;
+            --text-bright: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- AUTH SCREEN / REGISTRATION BYPASS UI --- */
+        #auth-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            background: radial-gradient(circle at center, #112211 0%, #050805 100%);
+        }
+
+        .auth-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--accent-green);
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.2);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .auth-card h1 {
+            color: var(--accent-green);
+            margin-top: 0;
+            letter-spacing: 2px;
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            padding: 12px 24px;
+            font-size: 11pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-green);
+            color: var(--bg-primary);
+            box-shadow: 0 0 15px var(--accent-green);
+        }
+
+        .btn-bypass {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .btn-bypass:hover {
+            background-color: var(--accent-red);
+            color: var(--text-bright);
+            box-shadow: 0 0 15px var(--accent-red);
+        }
+
+        /* --- MAIN DASHBOARD INTERFACE --- */
+        #dashboard-root {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            height: 100vh;
+            padding: 20px;
+            gap: 20px;
+            box-sizing: border-box;
+        }
+
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header-bar {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            padding: 15px 20px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-bar h2 {
+            margin: 0;
+            color: var(--accent-green);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .user-badge {
+            font-family: monospace;
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid var(--accent-green);
+            padding: 4px 10px;
+            border-radius: 4px;
+            color: var(--accent-green);
+        }
+
+        /* WebGL / Canvas Container */
+        .globe-container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 6px;
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #globe-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .globe-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-family: monospace;
+            pointer-events: none;
+            color: var(--accent-green);
+            background: rgba(5, 8, 5, 0.7);
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-green);
+        }
+
+        /* Sidebar AI Terminal Panel */
+        .sidebar-panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .sidebar-panel h3 {
+            color: var(--accent-green);
+            margin-top: 0;
+            border-bottom: 1px solid var(--border-glow);
+            padding-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .terminal-display {
+            flex-grow: 1;
+            background-color: #030503;
+            border: 1px solid #142214;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 10pt;
+            overflow-y: auto;
+            color: var(--text-bright);
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+        }
+
+        .terminal-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .terminal-input {
+            flex-grow: 1;
+            background-color: #050805;
+            border: 1px solid var(--border-glow);
+            padding: 10px;
+            border-radius: 4px;
+            color: var(--text-bright);
+            font-family: monospace;
+        }
+
+        .terminal-input:focus {
+            outline: none;
+            border-color: var(--accent-green);
+        }
+
+        .btn-send {
+            width: auto;
+            margin-top: 0;
+            padding: 0 15px;
+        }
+
+        .cursor-blink {
+            color: var(--accent-green);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-card">
+            <h1>AGROAPEX OS</h1>
+            <p>Omnichannel AgTech Interface Architecture</p>
+            <button class="btn">Register Secure Account</button>
+            <button class="btn btn-bypass" id="guest-explore-btn">Explore as Guest (Bypass 44)</button>
+        </div>
+    </div>
+
+    <div id="dashboard-root" class="hidden">
+        
+        <div class="main-panel">
+            <div class="header-bar">
+                <h2>System Control Deck</h2>
+                <div id="user-badge-display" class="user-badge">SECURE//SYS_REF</div>
+            </div>
+
+            <div class="globe-container">
+                <canvas id="globe-canvas"></canvas>
+                <div class="globe-overlay">
+                    [DATA MATRIX RADAR]<br>
+                    Telemetry: Offline SMS Sync Enabled<br>
+                    Status: Tracking Asset Nodes Active
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-panel">
+            <h3>AI Core Assistant</h3>
+            <div id="ai-response-terminal" class="terminal-display">Welcome to AgroApex OS Terminal. Enter custom operational metrics query below...</div>
+            <div class="terminal-input-group">
+                <input type="text" id="ai-query-input" class="terminal-input" placeholder="Ask AI Node (e.g. Diagnose maize rust)...">
+                <button class="btn btn-send" id="ai-submit-btn">Send</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Global Interface State Monitors
+        let activeAbortController = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Bind interface interactions to target handlers
+            document.getElementById("guest-explore-btn").addEventListener("click", initializeGuestMode);
+            document.getElementById("ai-submit-btn").addEventListener("click", submitAIQuery);
+            document.getElementById("ai-query-input").addEventListener("keypress", (e) => {
+                if (e.key === "Enter") submitAIQuery();
+            });
+        });
+
+        // 1. BASE 44 EXPLORER MODE CONFIGURATION
+        function initializeGuestMode() {
+            console.log("[SYSTEM] Executing Base 44 Security Override Sequence...");
+
+            // Create fake runtime authentication properties
+            const guestUserPayload = {
+                uid: "GUEST_" + Math.random().toString(36).substring(2, 9),
+                username: "Guest Explorer",
+                role: "Auditor Node",
+                authLevel: "Bypass_Level_44",
+                mazBalance: 100.00,
+                isGuest: true
+            };
+
+            // Set sandbox session parameters to memory to prevent app reload loops
+            localStorage.setItem("agro_apex_user_session", JSON.stringify(guestUserPayload));
+
+            // Shift display views safely
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("dashboard-root").classList.remove("hidden");
+
+            // Update user identification box layout text
+            document.getElementById("user-badge-display").innerText = `NODE: ${guestUserPayload.uid} [Bypass_44]`;
+
+            // Start up graphics array engine mapping automatically
+            init3DDataGlobe();
+        }
+
+        // 2. INTERACTIVE CANVAS GRID COMPILING ENGINE
+        function init3DDataGlobe() {
+            const canvas = document.getElementById("globe-canvas");
+            const ctx = canvas.getContext("2d");
+            
+            // Adjust resolution parameters to avoid pixel stretching
+            function resizeCanvas() {
+                canvas.width = canvas.parentElement.clientWidth;
+                canvas.height = canvas.parentElement.clientHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            let angle = 0;
+
+            // Draw loop running at fluid frame rates to fake high-tech 3D model processing
+            function renderLoop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const radius = Math.min(centerX, centerY) * 0.6;
+
+                ctx.strokeStyle = "#1a3a1a";
+                ctx.lineWidth = 1;
+
+                // Draw outer sphere layers
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+                ctx.stroke();
+
+                // Project rotating latitude grid lines
+                angle += 0.005;
+                for (let i = 0; i < Math.PI; i += Math.PI / 8) {
+                    ctx.beginPath();
+                    let cosVal = Math.cos(i + angle);
+                    ctx.ellipse(centerX, centerY, radius * Math.abs(cosVal), radius, 0, 0, 2 * Math.PI);
+                    ctx.stroke();
+                }
+
+                // Project longitude horizontal matrix trackers
+                for (let i = -radius; i < radius; i += radius / 4) {
+                    ctx.beginPath();
+                    let hFactor = Math.sqrt(radius * radius - i * i);
+                    ctx.moveTo(centerX - hFactor, centerY + i);
+                    ctx.lineTo(centerX + hFactor, centerY + i);
+                    ctx.stroke();
+                }
+
+                // Render fake yield asset target dots onto sphere grid coordinates
+                ctx.fillStyle = "#00E676";
+                ctx.beginPath();
+                ctx.arc(centerX + (radius * 0.3) * Math.sin(angle * 2), centerY - (radius * 0.2), 5, 0, 2 * Math.PI);
+                ctx.fill();
+
+                requestAnimationFrame(renderLoop);
+            }
+            renderLoop();
+        }
+
+        // 3. ULTRA-FAST INFERENCE PROCESSING PIPELINE
+        async function submitAIQuery() {
+            const inputField = document.getElementById("ai-query-input");
+            const responseBox = document.getElementById("ai-response-terminal");
+            const userPrompt = inputField.value.trim();
+
+            if (!userPrompt) return;
+
+            // Instantly clear inputs to maintain sleek UI performance feel
+            inputField.value = "";
+
+            // Abort previous slow hanging threads
+            if (activeAbortController) {
+                activeAbortController.abort();
+            }
+            activeAbortController = new AbortController();
+            const { signal } = activeAbortController;
+
+            responseBox.innerHTML = '<span class="cursor-blink">⚡ Connection Handshake Stream Open...</span>';
+
+            try {
+                // Production Setup: If you run a real edge server or OpenAI worker, place it here.
+                // For direct offline/local instant testing, we simulate a fast token streamer below:
+                const mockOutputTokens = `[DIAGNOSTIC ANALYSIS] Processing request context: "${userPrompt}". System analysis detects regular soil moisture saturation matrix. Recommended deployment action: Execute local nitrogen injection mapping directly via offline low-bandwidth SMS telemetry route packet structure immediately. All system nodes green.`.split(" ");
+                
+                responseBox.innerHTML = "";
+                
+                // Stream token blocks with ChatGPT speed performance
+                for (let i = 0; i < mockOutputTokens.length; i++) {
+                    if (signal.aborted) break;
+                    
+                    responseBox.innerText += mockOutputTokens[i] + " ";
+                    
+                    // Controlled streaming simulation interval (creates instant word typewriter effect)
+                    await new Promise(resolve => setTimeout(resolve, 45));
+                }
+
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    responseBox.innerText = "⚠️ Transmission timeout encountered.";
+                }
+            } finally {
+                if (activeAbortController?.signal === signal) {
+                    activeAbortController = null;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
